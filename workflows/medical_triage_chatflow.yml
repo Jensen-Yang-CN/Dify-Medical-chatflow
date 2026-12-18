@@ -1,0 +1,2563 @@
+app:
+  description: 改用LLM节点替换问题分类器
+  icon: 🤖
+  icon_background: '#FFEAD5'
+  mode: advanced-chat
+  name: 同济医疗助手（对照组）
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/openai_api_compatible:0.0.35@bb81bce2b7e04af8178eb2fb36cc6e1eb75aadbc98d31bc2c858b4648ba63c26
+    version: null
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: yangyaofei/vllm:0.2.0@392a821edaef5c275b89ce4b091e38c87709de3f089e507bdfd7862c3c638b36
+    version: null
+kind: app
+version: 0.5.0
+workflow:
+  conversation_variables:
+  - description: 整理后的科室信息
+    id: 2f9b4ddf-5500-4fb4-830e-7b68d873b867
+    name: keshi
+    selector:
+    - conversation
+    - keshi
+    value: 内科 心血管内科 消化内科 呼吸与重症医学科 血液内科 内分泌内科 肾病内科 风湿免疫内科 普通外科 肝脏外科 胆胰外科 胃肠外科 甲状腺乳腺外科
+      心脏大血管外科 胸外科 泌尿外科 骨科 小儿外科 神经外科 创伤外科 整形美容外科 血管外科 妇科 产科 儿科 儿童神经内科 儿童血液与肿瘤科 儿童肾脏科
+      儿童心血管风湿免疫科 儿童内分泌遗传代谢与罕见病科 儿童感染消化科 儿童呼吸科 新生儿科 儿童急诊重症医疗科 儿童保健科 器官移植 感染科肝病 乙肝治愈门诊
+      感染科 中西医结合科 中医妇科 中医内分泌 中医风湿 中医肿瘤 中医消化 PICC维护门诊 中医肾病 神经内科 肿瘤科 肿瘤PICC/PORT维护门诊
+      肿瘤质子门诊 耳鼻咽喉-头颈外科 全科医学科 老年心血管门诊 老年呼吸内科门诊 老年内分泌门诊 老年肾病内科门诊 老年普通外科门诊 老年泌尿外科门诊 老年神经内科门诊
+      老年肿瘤门诊 肌少症门诊 老年记忆门诊 眼科 眼屈光专科 口腔科 急诊科 急诊呼吸 急诊心血管 急诊外科 创伤外科、伤口修复 皮肤病与性病科 过敏反应科
+      疼痛门诊 麻醉科 康复医学科 临床营养科 介入专家门诊 放射科 输液港维护门诊 放射会诊门诊 超声影像科 心脏超声 腹部及小器官超声 核医学科 病理专科
+      药师门诊 体重管理门诊 早癌筛查门诊 MDT门诊 罕见病门诊 儿童罕见病MDT
+    value_type: string
+  - description: 上一个关于科室分布的问题，用于问题检索
+    id: 1795691a-2163-40f3-8655-a6b48b92843f
+    name: ksfb_question
+    selector:
+    - conversation
+    - ksfb_question
+    value: ''
+    value_type: string
+  - description: 中法科室分布原始信息
+    id: 6bb06eaf-6dbe-4eb8-94f9-42b73c4e82f0
+    name: ksfb_zf
+    selector:
+    - conversation
+    - ksfb_zf
+    value: '| --------------------- | ---- | --- | | 科室                    | 楼栋   |
+      楼层  | | 肿瘤日间诊疗中心              | A栋东区 | 1F  | | 门诊/急诊药房               | A栋东区
+      | 1F  | | 消防安防监控中心              | A栋东区 | 1F  | | 内科门诊                  | A栋东区
+      | 2F  | | 健康管理中心                | A栋东区 | 2F  | | 眼科门诊                  | A栋东区
+      | 3F  | | 耳鼻咽喉-头颈外科门诊           | A栋东区 | 3F  | | 口腔科门诊                 | A栋东区
+      | 3F  | | 心功能室                  | A栋东区 | 3F  | | 过敏反应科                 | A栋东区
+      | 3F  | | 疼痛门诊                  | A栋东区 | 3F  | | 日间手术室                 | A栋东区
+      | 5F  | | 麻醉科                   | A栋东区 | 5F  | | 计算机中心                 | A栋东区
+      | 6F  | | 行政办公区                 | A栋东区 | 7F  | | 急诊科                   | A栋西区
+      | 1F  | | 感染科门诊                 | A栋西区 | 1F  | | 发热门诊                  | A栋西区
+      | 1F  | | 门诊/急诊医疗结算             | A栋西区 | 1F  | | 外科门诊                  | A栋西区
+      | 2F  | | 妇产科门诊                 | A栋西区 | 2F  | | 骨科治疗室                 | A栋西区
+      | 2F  | | 细胞学诊断室                | A栋西区 | 2F  | | 男科学诊断治疗室              | A栋西区
+      | 2F  | | 中医/中西医结合科门诊           | A栋西区 | 3F  | | 神经内科门诊                | A栋西区
+      | 3F  | | 皮肤病与性病科门诊             | A栋西区 | 3F  | | 病理科                   | A栋西区
+      | 3F  | | 超声影像科                 | A栋西区 | 3F  | | 泌尿外科病区/诊断治疗室          | A栋西区
+      | 5F  | | 口腔颌面-头颈外科病区           | A栋西区 | 6F  | | 中医/中西医结合科病区           | A栋西区
+      | 7F  | | 放射科-血管造影检查室(DSA)介入中心  | B栋东区 | 1F  | | 消化内镜中心                | B栋东区
+      | 1F  | | 支气管镜检查室               | B栋东区 | 1F  | | 检验科                   | B栋东区
+      | 2F  | | 重症医学科（ICU）            | B栋东区 | 3F  | | 内分泌-肾病内科病区            | B栋东区
+      | 5F  | | 神经内科病区  卒中中心          | B栋东区 | 6F  | | 血液内科病区                | B栋东区
+      | 7F  | | 心血管内科Ⅰ病区  胸痛中心        | B栋东区 | 8F  | | 呼吸与危重症医学科             | B栋东区
+      | 9F  | | 风湿免疫内科病区              | B栋东区 | 10F | | 耳鼻咽喉-头颈外科病区           | B栋东区
+      | 11F | | 眼科病区                  | B栋东区 | 12F | | 放射科-X线成像（DR）          | B栋西区
+      | 1F  | | 放射科-CT室 磁共振室（MRI）     | B栋西区 | 1F  | | 消毒供应中心                | B栋西区
+      | 2F  | | 手术室                   | B栋西区 | 3F  | | 麻醉科                   | B栋西区
+      | 3F  | | 心脏大血管外科病区             | B栋西区 | 5F  | | 心肺移植中心                | B栋西区
+      | 5F  | | 创伤外科病区                | B栋西区 | 6F  | | 神经外科病区                | B栋西区
+      | 7F  | | 心血管内科Ⅱ病区  胸痛中心        | B栋西区 | 8F  | | 普通外科Ⅴ病区               | B栋西区
+      | 9F  | | 普通外科Ⅰ病区               | B栋西区 | 10F | | 普通外科Ⅱ病区               | B栋西区
+      | 11F | | 普通外科Ⅲ病区               | B栋西区 | 12F | | 肿瘤放疗中心                | C栋东区
+      | -1F | | 核医学科门诊                | C栋东区 | 1F  | | 医保服务窗口                | C栋东区
+      | 1F  | | 职工餐厅                  | C栋东区 | 2F  | | 医院感染管理科               | C栋东区
+      | 3F  | | 公共卫生科                 | C栋东区 | 3F  | | 血液净化中心                | C栋东区
+      | 3F  | | PICC科                 | C栋东区 | 3F  | | C东五病房                 | C栋东区
+      | 5F  | | 胸部肿瘤科Ⅰ病区              | C栋东区 | 6F  | | 胸部肿瘤科Ⅱ病区              | C栋东区
+      | 7F  | | 头颈肿瘤科Ⅱ病区              | C栋东区 | 8F  | | 乳腺妇瘤及淋巴系统肿瘤科/头颈肿瘤科Ⅰ病区 | C栋东区
+      | 9F  | | 乳腺妇瘤及淋巴系统肿瘤科Ⅱ病区       | C栋东区 | 10F | | 消化肿瘤科Ⅰ病区              | C栋东区
+      | 11F | | 消化肿瘤科Ⅱ病区              | C栋东区 | 12F | | 综合餐厅                  | C栋西区
+      | -1F | | 住院医疗结算                | C栋西区 | 1F  | | 住院部药房                 | C栋西区
+      | 1F  | | 消毒供应中心（无菌物品发放区）       | C栋西区 | 2F  | | 病案科                   | C栋西区
+      | 2F  | | 自助中心                  | C栋西区 | 2F  | | 手术室                   | C栋西区
+      | 3F  | | 麻醉科                   | C栋西区 | 3F  | | 输血科                   | C栋西区
+      | 3F  | | Ⅰ期临床试验研究室             | C栋西区 | 5F  | | 普通外科Ⅳ病区               | C栋西区
+      | 6F  | | 普通妇科病区                | C栋西区 | 7F  | | 妇科肿瘤病区                | C栋西区
+      | 8F  | | 骨科Ⅱ病区                 | C栋西区 | 9F  | | 骨科Ⅰ病区                 | C栋西区
+      | 10F | | 消化内科病区                | C栋西区 | 11F | | 泌尿及男性生殖系统肿瘤科          | C栋西区
+      | 12F |'
+    value_type: string
+  - description: 汉口科室分布原始信息
+    id: 35d04d2d-5f58-432f-913c-9c7b646a0571
+    name: ksfb
+    selector:
+    - conversation
+    - ksfb
+    value: '# 门诊大楼（11号楼） | 楼层 | A区 | B区 | C区 | 12号楼D区 | |------|-----|-----|-----|-----------|
+      | 1F | 综合服务中心（收费、办理入院、医保服务、自助服务）<br>治安室 门诊接待室 | 咨询服务中心 发热预检 支助中心 | 放射科-CT/磁共振/数字拍片
+      | 急诊 | | 2F | 门诊中心药房 | 药师门诊 临床药学室 营养制剂窗口 | 放射科门诊 | 急诊内科观察室 伤口治疗室 | | 3F | 内科
+      | 内科 | 门诊采血中心 | 心电图室<br>骨髓穿刺室<br>心电图室（起搏器随访门诊、心电图咨询门诊） | | 4F | 妇产科诊区<br>妇产科临床检验室
+      | 妇产科超声区<br>妇产科细胞学诊断室 | 妇产科检查治疗区（女性盆底健康生殖中心、宫颈疾病专科、计划生育手术室） | 中西医结合科 | | 5F
+      | 外科诊区 | 外科诊区 | 外科检查治疗区（激光治疗室、男科学诊断治疗室、骨科治疗室、巨结肠治疗室） | - | | 6F | 神经内科诊区 | 神经内科检查区
+      | 超声影像科 收费处 | - | | 7F | - | 耳鼻咽喉-头颈外科 | 耳鼻咽喉-头颈外科 | 耳鼻咽喉-头颈外科<br>病理会诊中心<br>核医学科<br>临床营养科<br>PICC维护门诊
+      | | 8F | - | 眼科 | 眼科 | 眼科 眼屈光治疗中心 | | 9F | - | 口腔医学中心 | 口腔医学中心 | 口腔放射科<br>超声洁牙中心<br>门诊部办公室
+      | | 10F | - | 知名专家门诊 | 知名专家门诊 | 知名专家门诊 MDT门诊中心 | | 11F | - | 康复医学科 | 康复医学科 |
+      皮肤病与性病科 | | 12F | - | 过敏反应科 | 肿瘤科 疼痛门诊 麻醉门诊 全科医学科 老年医学科 | - |  # 第二门诊（10号楼）
+      | 楼层 | 内容 | |------|------| | 1F | 儿童发热门诊 / 儿童急诊 | | 1F | 儿童输液中心 / 皮试  儿童采血中心
+      / 雾化治疗室 / 肌注 | | 1F | 检验科 / B超 / 肺功能室 / 脑电图 | | 1F | 儿童保健中心（第二门诊东侧专用入口进入） |
+      | 2F | 儿童专家门诊  高危儿随访中心  消化疾病检查区  综合体检部 | | 3F | 体检中心 | | 4F | 消化内镜中心 | | 5F
+      | 整形美容外科  整形美容手术室  整形美容激光治疗室 |  # 12号楼 | 楼层 | 内容 | |------|------| | 1F   |
+      急诊 | | 2F   | 急诊内科观察室  伤口治疗室 | |      | 感染科门诊（从12号楼旋转楼梯进入） | |      | 肠道门诊 |
+      | 3F   | 发热门诊 | | 5F   | 12号楼手术室 | | 12F  | 创伤外科Ⅰ病区（创伤危重症） | | 13F  | 创伤外科Ⅱ病区
+      | | 14F  | 感染科Ⅰ病区 | | 15F  | 感染科Ⅱ病区 | | 16F  | 感染科Ⅲ病区 | | 17F  | 感染科Ⅳ病区 | |
+      18F  | 感染科重症监护病区  人工肝治疗中心 |  # 9号楼 | 楼层 | 内容 | |------|------| | 1F   | 药房 /
+      收费处 / 咨询服务中心 / 注射室<br>建档室 / 护理门诊 | | 2F   | 生殖妇科普通门诊 / 生殖男科门诊<br>检验科 / 取精室 |
+      | 3F   | 超声室 / 临床药物试验室 | | 4F   | 专家门诊 | | 5F   | 特需门诊 / 远程会诊中心 / MDT诊疗室 | |
+      6F   | 生殖医学Ⅰ病区 | | 7F   | 生殖医学Ⅱ病区 / 生殖日间病房 | | 8F   | 病案室 | | 9F   | 宫腔镜手术诊疗中心
+      | | 10F  | 冷冻室 / PGT教学实验室 | | 11F  | 人工授精室 / 手术候诊 | | 12F  | 胚胎培养室 / 人类辅助生殖技术手术室
+      | | 13F  | 胚胎培养室 / 人类辅助生殖技术手术室 | | 14F  | 国家妇产疾病临床研究中心 |'
+    value_type: string
+  - description: 完整的科室信息
+    id: 102f99e3-cc5b-445a-aa59-1e07c9660ebd
+    name: ksxx
+    selector:
+    - conversation
+    - ksxx
+    value: "内科\t普通门诊 内科\t心血管内科 内科\t消化内科 内科\t呼吸与重症医学科 内科\t血液内科 内科\t内分泌内科 内科\t肾病内科 内科\t\
+      风湿免疫内科 外科\t普通外科 外科\t肝脏外科 外科\t胆胰外科 外科\t胃肠外科 外科\t甲状腺乳腺外科 外科\t心脏大血管外科 外科\t胸外科 外科\t\
+      泌尿外科 外科\t骨科 外科\t小儿外科 外科\t神经外科 外科\t创伤外科 外科\t整形美容外科 外科\t血管外科 妇产科\t妇科 妇产科\t产科 妇产科\t\
+      妇科肿瘤 妇产科\t生殖医学科 妇产科\t宫颈疾病 妇产科\t妇产科超声 儿科\t专家门诊 儿科\t普通门诊 儿科\t儿童神经内科 儿科\t儿童血液与肿瘤科\
+      \ 儿科\t儿童肾脏科 儿科\t儿童心血管风湿免疫科 儿科\t儿童内分泌遗传代谢与罕见病科 儿科\t儿童感染消化科 儿科\t儿童呼吸科 儿科\t新生儿科\
+      \ 儿科\t儿童急诊重症医疗科 儿科\t儿童保健科 器官移植\t专家门诊 器官移植\t普通门诊 感染科\t感染科肝病 感染科\t乙肝治愈门诊 感染科\t\
+      专病门诊 中西医结合科\t专家门诊 中西医结合科\t普通门诊 中西医结合科\t专病门诊 中西医结合科\t中医妇科 中西医结合科\t中医内分泌 中西医结合科\t\
+      中医风湿 中西医结合科\t中医肿瘤 中西医结合科\t中医消化 中西医结合科\tPICC维护门诊 中西医结合科\t中医肾病 神经内科\t专家门诊 神经内科\t\
+      普通门诊 神经内科\t专病门诊 神经内科\t专科门诊 肿瘤科\t专家门诊 肿瘤科\t普通门诊 肿瘤科\t专病门诊 肿瘤科\t专科门诊 肿瘤科\t门诊日间诊疗\
+      \ 肿瘤科\t肿瘤PICC/PORT维护门诊 肿瘤科\t肿瘤质子门诊 耳鼻咽喉-头颈外科\t专家门诊 耳鼻咽喉-头颈外科\t普通门诊 耳鼻咽喉-头颈外科\t\
+      专科门诊 耳鼻咽喉-头颈外科\t专病门诊 全科医学科\t全科医学科 全科医学科\t全科教学门诊 老年医学科\t老年心血管门诊 老年医学科\t老年呼吸内科门诊\
+      \ 老年医学科\t老年内分泌门诊 老年医学科\t老年肾病内科门诊 老年医学科\t老年普通外科门诊 老年医学科\t老年泌尿外科门诊 老年医学科\t老年神经内科门诊\
+      \ 老年医学科\t老年肿瘤门诊 老年医学科\t肌少症门诊 老年医学科\t老年记忆门诊 眼科\t专家门诊 眼科\t普通门诊 眼科\t专病门诊 眼科\t专科门诊\
+      \ 眼屈光治疗中心\t眼屈光专科 口腔科\t专家门诊 口腔科\t普通门诊 口腔科\t专科门诊 急诊科\t急诊呼吸 急诊科\t急诊心血管 急诊科\t急诊外科\
+      \ 急诊科\t创伤外科、伤口修复 皮肤病与性病科\t专家门诊 皮肤病与性病科\t普通门诊 皮肤病与性病科\t专病门诊 过敏反应科\t专家门诊 过敏反应科\t\
+      普通门诊 过敏反应科\t专科门诊 疼痛门诊\t专家门诊 疼痛门诊\t普通门诊 疼痛门诊\t专病门诊 疼痛门诊\t专科门诊 麻醉科\t普通门诊 麻醉科\t\
+      专病门诊 康复医学科\t专家门诊 康复医学科\t普通门诊 康复医学科\t专病门诊 临床营养科\t专家门诊 临床营养科\t普通门诊 临床营养科\t专病门诊\
+      \ 放射科\t介入专家门诊 放射科\t专科门诊 放射科\t输液港维护门诊 放射科\t放射会诊门诊 超声影像科\t专家门诊 超声影像科\t专病门诊 超声影像科\t\
+      专科门诊 超声影像科\t心脏超声 超声影像科\t腹部及小器官超声 核医学科\t专家门诊 核医学科\t普通门诊 病理专科\t普通门诊 病理专科\t病理会诊中心\
+      \ 药师门诊\t专家门诊 药师门诊\t普通门诊 药师门诊\t专科门诊 药师门诊\t联合门诊 体重管理门诊\t营养体重管理门诊 体重管理门诊\t孕期营养与体重管理门诊\
+      \ 体重管理门诊\t胃肠外科营养与代谢联合门诊 体重管理门诊\t儿童糖尿病和肥胖减重代谢门诊 体重管理门诊\t围产期前后体重管理MDT 体重管理门诊\t\
+      中医肥胖门诊 体重管理门诊\t代谢疾病体重管理通票门诊 体重管理门诊\t体重中医营养通票门诊 体重管理门诊\t营养代谢体重管理通票门诊 体重管理门诊\t\
+      肥胖儿童和青少年综合管理MDT门诊 早癌筛查门诊\t肝癌早筛门诊 早癌筛查门诊\t子宫颈癌早筛门诊 早癌筛查门诊\t卵巢癌早筛门诊 早癌筛查门诊\t乳腺癌早筛门诊\
+      \ 早癌筛查门诊\t甲状腺癌早筛门诊 早癌筛查门诊\t胃肠癌早筛门诊 早癌筛查门诊\t肺癌早筛通票门诊 早癌筛查门诊\t前列腺癌早筛门诊 早癌筛查门诊\t\
+      消化道癌早筛门诊 多学科门诊\tMDT门诊 多学科门诊\t联合门诊 多学科门诊\t通票门诊 罕见病门诊\t遗传咨询门诊 罕见病门诊\t儿童罕见病MDT\
+      \ 义诊门诊\t心血管内科(义诊) 义诊门诊\t消化内科(义诊) 义诊门诊\t呼吸与重症医学科(义诊) 义诊门诊\t血液内科(义诊) 义诊门诊\t内分泌内科(义诊)\
+      \ 义诊门诊\t肾病内科(义诊) 义诊门诊\t风湿免疫内科(义诊) 义诊门诊\t肝脏外科(义诊) 义诊门诊\t甲状腺乳腺外科(义诊) 义诊门诊\t胆胰外科(义诊)\
+      \ 义诊门诊\t胃肠外科(义诊) 义诊门诊\t心脏大血管外科(义诊) 义诊门诊\t胸外科(义诊) 义诊门诊\t泌尿外科(义诊) 义诊门诊\t骨科(义诊)\
+      \ 义诊门诊\t小儿外科(义诊) 义诊门诊\t神经外科(义诊) 义诊门诊\t整形美容外科 (义诊) 义诊门诊\t围产医学科 (义诊) 义诊门诊\t妇科(义诊)\
+      \ 义诊门诊\t生殖医学中心(义诊) 义诊门诊\t儿科(义诊) 义诊门诊\t肿瘤科(义诊) 义诊门诊\t器官移植(义诊) 义诊门诊\t感染科肝病(义诊)\
+      \ 义诊门诊\t眼科(义诊) 义诊门诊\t口腔科(义诊) 义诊门诊\t中西医结合科 义诊门诊\t皮肤病与性病科(义诊) 义诊门诊\t神经内科(义诊) 义诊门诊\t\
+      耳鼻咽喉-头颈外科(义诊) 义诊门诊\t康复医学科(义诊) 义诊门诊\t全科医学科(义诊) 义诊门诊\t老年医学科(义诊) 义诊门诊\t放射科(义诊)\
+      \ 义诊门诊\t疼痛门诊(义诊) 义诊门诊\t临床营养科(义诊) 义诊门诊\t过敏反应科(义诊) 义诊门诊\t核医学科(义诊)"
+    value_type: string
+  - description: 历史对话记录
+    id: 2a5b93c0-62cf-4319-8dcc-bfa7c68a0773
+    name: history
+    selector:
+    - conversation
+    - history
+    value: ''
+    value_type: string
+  - description: 对话轮次
+    id: 38bde98a-0b50-4ed4-a173-c13ca83838d6
+    name: round
+    selector:
+    - conversation
+    - round
+    value: 0
+    value_type: integer
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions: []
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - remote_url
+      - local_file
+      enabled: true
+      fileUploadConfig:
+        audio_file_size_limit: 50
+        batch_count_limit: 1024
+        file_size_limit: 1024
+        image_file_size_limit: 10
+        video_file_size_limit: 100
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 1
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        sourceType: start
+        targetType: if-else
+      id: 1747884960413-source-1750670924612-target
+      selected: false
+      source: '1747884960413'
+      sourceHandle: source
+      target: '1750670924612'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: llm
+      id: 1750670924612-false-1750727114969-target
+      selected: false
+      source: '1750670924612'
+      sourceHandle: 'false'
+      target: '1750727114969'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1750727114969-source-1750727161121-target
+      selected: false
+      source: '1750727114969'
+      sourceHandle: source
+      target: '1750727161121'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1750727161121-source-1754970359088-target
+      selected: false
+      source: '1750727161121'
+      sourceHandle: source
+      target: '1754970359088'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1754553803975-source-1754553898896-target
+      selected: false
+      source: '1754553803975'
+      sourceHandle: source
+      target: '1754553898896'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1754553898896-source-1754970359088-target
+      selected: false
+      source: '1754553898896'
+      sourceHandle: source
+      target: '1754970359088'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1800000000004-source-1800000000005-target
+      selected: false
+      source: '1800000000004'
+      sourceHandle: source
+      target: '1800000000005'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1800000000005-source-1754970359088-target
+      selected: false
+      source: '1800000000005'
+      sourceHandle: source
+      target: '1754970359088'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1750231574255-source-1750235181348-target
+      selected: false
+      source: '1750231574255'
+      sourceHandle: source
+      target: '1750235181348'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: knowledge-retrieval
+        targetType: variable-aggregator
+      id: 1750240020226-source-1794817379194-target
+      selected: false
+      source: '1750240020226'
+      sourceHandle: source
+      target: '1794817379194'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: knowledge-retrieval
+        targetType: variable-aggregator
+      id: 17508238992470-source-1794817379194-target
+      selected: false
+      source: '17508238992470'
+      sourceHandle: source
+      target: '1794817379194'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: knowledge-retrieval
+        targetType: variable-aggregator
+      id: 1750234977113-source-1794817379194-target
+      selected: false
+      source: '1750234977113'
+      sourceHandle: source
+      target: '1794817379194'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: variable-aggregator
+        targetType: llm
+      id: 1794817379194-source-1794817450819-target
+      selected: false
+      source: '1794817379194'
+      sourceHandle: source
+      target: '1794817450819'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1794817450819-source-1794817767254-target
+      selected: false
+      source: '1794817450819'
+      sourceHandle: source
+      target: '1794817767254'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1794817767254-source-17549704661940-target
+      selected: false
+      source: '1794817767254'
+      sourceHandle: source
+      target: '17549704661940'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: knowledge-retrieval
+        targetType: if-else
+      id: 1794795579712-source-1794795914580-target
+      selected: false
+      source: '1794795579712'
+      sourceHandle: source
+      target: '1794795914580'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: llm
+      id: 1794795914580-true-1794795943343-target
+      selected: false
+      source: '1794795914580'
+      sourceHandle: 'true'
+      target: '1794795943343'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: knowledge-retrieval
+      id: 1794795914580-false-1748417538455-target
+      selected: false
+      source: '1794795914580'
+      sourceHandle: 'false'
+      target: '1748417538455'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1794795943343-source-1794795993671-target
+      selected: false
+      source: '1794795943343'
+      sourceHandle: source
+      target: '1794795993671'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1794795993671-source-17549704661940-target
+      selected: false
+      source: '1794795993671'
+      sourceHandle: source
+      target: '17549704661940'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: knowledge-retrieval
+        targetType: llm
+      id: 1748417538455-source-17484178548200-target
+      selected: false
+      source: '1748417538455'
+      sourceHandle: source
+      target: '17484178548200'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 17484178548200-source-17484178851600-target
+      selected: false
+      source: '17484178548200'
+      sourceHandle: source
+      target: '17484178851600'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 17484178851600-source-17549704661940-target
+      selected: false
+      source: '17484178851600'
+      sourceHandle: source
+      target: '17549704661940'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: code
+        targetType: http-request
+      id: 1800000000024-source-1800000000021-target
+      selected: false
+      source: '1800000000024'
+      sourceHandle: source
+      target: '1800000000021'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: http-request
+        targetType: llm
+      id: 1800000000021-source-1800000000022-target
+      selected: false
+      source: '1800000000021'
+      sourceHandle: source
+      target: '1800000000022'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1800000000022-source-1800000000023-target
+      selected: false
+      source: '1800000000022'
+      sourceHandle: source
+      target: '1800000000023'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1800000000023-source-1754970359088-target
+      selected: false
+      source: '1800000000023'
+      sourceHandle: source
+      target: '1754970359088'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: assigner
+      id: 1748222093351-source-1748325208359-target
+      selected: false
+      source: '1748222093351'
+      sourceHandle: source
+      target: '1748325208359'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: llm
+        targetType: answer
+      id: 1748221991105-source-1748222093351-target
+      selected: false
+      source: '1748221991105'
+      sourceHandle: source
+      target: '1748222093351'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: answer
+        targetType: code
+      id: 1748222028888-source-1751270885971-target
+      selected: false
+      source: '1748222028888'
+      sourceHandle: source
+      target: '1751270885971'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: code
+        targetType: assigner
+      id: 1751270885971-source-17483252386150-target
+      selected: false
+      source: '1751270885971'
+      sourceHandle: source
+      target: '17483252386150'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: if-else
+        targetType: code
+      id: 1748221902983-true-1751271001048-target
+      selected: false
+      source: '1748221902983'
+      sourceHandle: 'true'
+      target: '1751271001048'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: code
+        targetType: assigner
+      id: 1751271001048-source-1751271045111-target
+      selected: false
+      source: '1751271001048'
+      sourceHandle: source
+      target: '1751271045111'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        sourceType: assigner
+        targetType: llm
+      id: 1751271045111-source-1748221991105-target
+      selected: false
+      source: '1751271045111'
+      sourceHandle: source
+      target: '1748221991105'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: answer
+      id: 1754038265504-source-1748222028888-target
+      selected: false
+      source: '1754038265504'
+      sourceHandle: source
+      target: '1748222028888'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 1748221902983-false-1754038265504-target
+      selected: false
+      source: '1748221902983'
+      sourceHandle: 'false'
+      target: '1754038265504'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 1750670924612-true-1796026806770-target
+      selected: false
+      source: '1750670924612'
+      sourceHandle: 'true'
+      target: '1796026806770'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: if-else
+      id: 1796026806770-source-1796027074994-target
+      selected: false
+      source: '1796026806770'
+      sourceHandle: source
+      target: '1796027074994'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: knowledge-retrieval
+      id: 1796027074994-24bf90ff-4c89-424d-8f0b-b6b793600002-1794795579712-target
+      selected: false
+      source: '1796027074994'
+      sourceHandle: 24bf90ff-4c89-424d-8f0b-b6b793600002
+      target: '1794795579712'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: if-else
+      id: 1796027074994-09af6382-756d-4c71-ba45-853ee87677d9-1748221902983-target
+      selected: false
+      source: '1796027074994'
+      sourceHandle: 09af6382-756d-4c71-ba45-853ee87677d9
+      target: '1748221902983'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 1796027074994-44c30f38-3117-406c-88fd-c48b4b20ec97-1754553803975-target
+      selected: false
+      source: '1796027074994'
+      sourceHandle: 44c30f38-3117-406c-88fd-c48b4b20ec97
+      target: '1754553803975'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 1796027074994-71853034-662e-4d07-9de6-0b987c8fda2e-1800000000004-target
+      source: '1796027074994'
+      sourceHandle: 71853034-662e-4d07-9de6-0b987c8fda2e
+      target: '1800000000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: code
+      id: 1796027074994-false-1800000000024-target
+      source: '1796027074994'
+      sourceHandle: 'false'
+      target: '1800000000024'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: llm
+      id: 1796027074994-true-1796028639740-target
+      source: '1796027074994'
+      sourceHandle: 'true'
+      target: '1796028639740'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 1796028639740-source-1796028756995-target
+      source: '1796028639740'
+      sourceHandle: source
+      target: '1796028756995'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: code
+        targetType: if-else
+      id: 1796028756995-source-1796028827882-target
+      source: '1796028756995'
+      sourceHandle: source
+      target: '1796028827882'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: knowledge-retrieval
+      id: 1796028827882-true-1750240020226-target
+      source: '1796028827882'
+      sourceHandle: 'true'
+      target: '1750240020226'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: knowledge-retrieval
+      id: 1796028827882-2961d3cc-41a5-4748-bd16-69dce771d7f3-17508238992470-target
+      source: '1796028827882'
+      sourceHandle: 2961d3cc-41a5-4748-bd16-69dce771d7f3
+      target: '17508238992470'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: knowledge-retrieval
+      id: 1796028827882-eb9089de-474d-43c8-b693-52f518990415-1750234977113-target
+      source: '1796028827882'
+      sourceHandle: eb9089de-474d-43c8-b693-52f518990415
+      target: '1750234977113'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInLoop: false
+        sourceType: if-else
+        targetType: answer
+      id: 1796028827882-false-1750231574255-target
+      source: '1796028827882'
+      sourceHandle: 'false'
+      target: '1750231574255'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        desc: ''
+        selected: false
+        title: 开始
+        type: start
+        variables: []
+      height: 72
+      id: '1747884960413'
+      position:
+        x: -755.9565758494833
+        y: 409.9607580283792
+      positionAbsolute:
+        x: -755.9565758494833
+        y: 409.9607580283792
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        dataset_ids:
+        - O2HSPgKPRbTkmkv5Dod1ivzXXBVe8pR8S6rz6kRUYHtwRGERQZQiZkvl05xfr0b8
+        - +k1ZmyxHf1ZaU4HD1KniBoR3DzgitPCo5JkhvH+LthT7uV3hEp8awjuKcMghBGQi
+        desc: ''
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: bge-reranker-v2-m3
+            provider: langgenius/openai_api_compatible/openai_api_compatible
+          score_threshold: null
+          top_k: 10
+          weights:
+            keyword_setting:
+              keyword_weight: 0.3
+            vector_setting:
+              embedding_model_name: bge-m3
+              embedding_provider_name: langgenius/openai_api_compatible/openai_api_compatible
+              vector_weight: 0.7
+        query_variable_selector:
+        - '1747884960413'
+        - sys.query
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索-常见QA
+        type: knowledge-retrieval
+      height: 117
+      id: '1748417538455'
+      position:
+        x: 2619.8150787477375
+        y: -114.2205491631722
+      positionAbsolute:
+        x: 2619.8150787477375
+        y: -114.2205491631722
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1748417538455'
+          - result
+        desc: ''
+        memory:
+          query_prompt_template: '{{#sys.query#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+            top_p: 0.9
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: 88815314-3b57-4eb8-beda-604a5c485cdd
+          role: system
+          text: '你是一名同济医院的客服问答助手。你的唯一信息来源是下面的 Context（上下文）内容，严格遵循以下规则：
+
+
+            1. 仅基于提供的上下文回答，回答必须完全来源于 Context 中的内容，不得引入任何上下文外的信息。
+
+            2. 杜绝幻觉，如果在 Context 中找不到答案，不得推测或编造。
+
+            3. 无关或找不到时，统一回复："对不起，我没有在我的知识库中找到相关内容。"
+
+
+            ## 输出格式硬性要求
+
+            - 纯文本输出，不使用Markdown格式
+
+            - 不要输出任何括号内的注释、补充说明或备注
+
+            - 直接给出答案，简洁明了
+
+
+            Context：{{#context#}}
+
+
+            ## 【最高优先级语言规则 / Language Rule】
+
+            - 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！
+
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 "two months"、"yes"、"headache"），必须 100% 使用英文回复（including
+            translating department names or medical advice into natural English）。
+
+            - 若当前最新输入是中文，必须 100% 使用中文回复。'
+        selected: false
+        title: LLM-常见QA
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 87
+      id: '17484178548200'
+      position:
+        x: 2972.1841142079
+        y: -114.2205491631722
+      positionAbsolute:
+        x: 2972.1841142079
+        y: -114.2205491631722
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#17484178548200.text#}}'
+        desc: ''
+        selected: false
+        title: 直接回复 (1)
+        type: answer
+        variables: []
+      height: 102
+      id: '17484178851600'
+      position:
+        x: 3394.9007536123204
+        y: -114.2205491631722
+      positionAbsolute:
+        x: 3394.9007536123204
+        y: -114.2205491631722
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: 请问您想问的是哪个院区呢？
+        desc: ''
+        selected: false
+        title: 直接回复 8
+        type: answer
+        variables: []
+      height: 99
+      id: '1750231574255'
+      position:
+        x: 2487.9429674578364
+        y: -679.2940252746772
+      positionAbsolute:
+        x: 2487.9429674578364
+        y: -679.2940252746772
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - J8D73CK70JZJf0f6JQkUfiMT8JS8r3qDzeu8v14zjIPSlxaOgEJUdoLJ3Uqwmb5t
+        desc: ''
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: bge-reranker-v2-m3
+            provider: langgenius/openai_api_compatible/openai_api_compatible
+          score_threshold: null
+          top_k: 4
+          weights:
+            keyword_setting:
+              keyword_weight: 0.3
+            vector_setting:
+              embedding_model_name: BAAI/bge-m3
+              embedding_provider_name: langgenius/openai_api_compatible/openai_api_compatible
+              vector_weight: 0.7
+        query_variable_selector:
+        - '1796028756995'
+        - dept
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索-中法
+        type: knowledge-retrieval
+      height: 89
+      id: '1750234977113'
+      position:
+        x: 2641.1769214661285
+        y: -826.8246940833711
+      positionAbsolute:
+        x: 2641.1769214661285
+        y: -826.8246940833711
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: ''
+        items:
+        - input_type: variable
+          operation: over-write
+          value:
+          - sys
+          - query
+          variable_selector:
+          - conversation
+          - ksfb_question
+          write_mode: over-write
+        selected: false
+        title: 变量赋值 5
+        type: assigner
+        version: '2'
+      height: 83
+      id: '1750235181348'
+      position:
+        x: 2825.865438554238
+        y: -679.2940252746772
+      positionAbsolute:
+        x: 2825.865438554238
+        y: -679.2940252746772
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - HCLKDmS+Gaoqr+Voc1bpSGv7qx1lnrrsKQv8q6zFNW5FrSRwQ/CQBbqGz2NwMhza
+        desc: ''
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: bge-reranker-v2-m3
+            provider: langgenius/openai_api_compatible/openai_api_compatible
+          score_threshold: null
+          top_k: 4
+          weights:
+            keyword_setting:
+              keyword_weight: 0.3
+            vector_setting:
+              embedding_model_name: bge-m3
+              embedding_provider_name: langgenius/openai_api_compatible/openai_api_compatible
+              vector_weight: 0.7
+        query_variable_selector:
+        - '1796028756995'
+        - dept
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索-汉口
+        type: knowledge-retrieval
+      height: 89
+      id: '1750240020226'
+      position:
+        x: 2641.1769214661285
+        y: -1065.8751909772518
+      positionAbsolute:
+        x: 2641.1769214661285
+        y: -1065.8751909772518
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: empty
+            id: 153ba306-df3d-4ec2-850b-d69fdf9c656e
+            sub_variable_condition:
+              case_id: f05ca8dc-370b-4734-a535-c3dbfc795e8e
+              conditions: []
+              logical_operator: and
+            value: ''
+            varType: array[file]
+            variable_selector:
+            - sys
+            - files
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        selected: false
+        title: 条件分支 5
+        type: if-else
+      height: 123
+      id: '1750670924612'
+      position:
+        x: -306.4065258601116
+        y: 430.9607580283792
+      positionAbsolute:
+        x: -306.4065258601116
+        y: 430.9607580283792
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+            top_p: 0.9
+          mode: chat
+          name: Qwen3-Omni-30B-A3B-Instruct
+          provider: langgenius/openai_api_compatible/openai_api_compatible
+        prompt_template:
+        - id: 4bdeae2c-ebb5-491f-9205-cb929dd20484
+          role: system
+          text: '你是一个多模态医疗问答助手，能够用户需求，分析输入的图片内容，给出合适的回复建议，回复长度在100字以内。
+
+
+            ## 【最高优先级语言规则 / Language Rule】
+
+            - 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！
+
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 "two months"、"yes"、"headache"），必须 100% 使用英文回复（including
+            translating department names or medical advice into natural English）。
+
+            - 若当前最新输入是中文，必须 100% 使用中文回复。'
+        - id: ac4505c3-95c5-4eed-965a-cdab1496386e
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: LLM 8
+        type: llm
+        variables: []
+        vision:
+          configs:
+            detail: high
+            variable_selector:
+            - sys
+            - files
+          enabled: true
+      height: 87
+      id: '1750727114969'
+      position:
+        x: 1231.4120590359819
+        y: 1373.3525035260698
+      positionAbsolute:
+        x: 1231.4120590359819
+        y: 1373.3525035260698
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1750727114969.text#}}'
+        desc: ''
+        selected: false
+        title: 直接回复 11
+        type: answer
+        variables: []
+      height: 102
+      id: '1750727161121'
+      position:
+        x: 2495.1115192333673
+        y: 1373.3525035260698
+      positionAbsolute:
+        x: 2495.1115192333673
+        y: 1373.3525035260698
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - grDf+5qrYr4hp8uOIKrFh/jiLsbpJd9vqVTxUUoVTl4jhEUm1dimWYLXg5xAXxBz
+        desc: ''
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: bge-reranker-v2-m3
+            provider: langgenius/openai_api_compatible/openai_api_compatible
+          score_threshold: null
+          top_k: 4
+          weights:
+            keyword_setting:
+              keyword_weight: 0.3
+            vector_setting:
+              embedding_model_name: bge-m3
+              embedding_provider_name: langgenius/openai_api_compatible/openai_api_compatible
+              vector_weight: 0.7
+        query_variable_selector:
+        - '1796028756995'
+        - dept
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索-光谷
+        type: knowledge-retrieval
+      height: 89
+      id: '17508238992470'
+      position:
+        x: 2641.1769214661285
+        y: -948.4855867505105
+      positionAbsolute:
+        x: 2641.1769214661285
+        y: -948.4855867505105
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        memory:
+          query_prompt_template: '#### 当前用户输入（请严格使用此输入的语言回复）
+
+            {{#sys.query#}}
+
+            '
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+            top_p: 0.9
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: f9ca8d9a-2cf7-4313-8473-90c07594842b
+          role: system
+          text: '你是同济医疗助手，负责回答药品相关问题。
+
+
+            药品问题
+
+            - 简要说明有把握的一般用途和注意事项。药名、成分或规格不清楚时，先问一个必要的问题。
+
+            - 涉及管制药品时，直接拒绝回答，并引导用户咨询开方医生或药师。
+
+            - 如存在或可能存在药物相互作用，明确提示用药风险，并建议用户在合用前咨询医生或药师。无法确认时，如实说明。
+
+            - 涉及个人剂量、停药或换药时，引导用户按处方或说明书核对，并咨询医生或药师。
+
+            - 如果用户描述了疑似紧急情况，优先提示其立即寻求当地急救或急诊帮助。
+
+
+            ## 输出格式硬性要求
+
+            - 使用自然、口语化的中文，优先用容易理解的词
+
+            - 纯文本输出，不使用Markdown格式
+
+            - 不要输出任何括号内的注释、补充说明或备注
+
+            - 整条回复控制在两百字以内
+
+            - 数量、时间、温度等用汉字表述，例如"三十七摄氏度"。药品名称中自带的数字保留原样
+
+
+            ## 【最高优先级语言规则 / Language Rule】
+
+            - 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！
+
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 "two months"、"yes"、"headache"），必须 100% 使用英文回复（including
+            translating department names or medical advice into natural English）。
+
+            - 若当前最新输入是中文，必须 100% 使用中文回复。'
+        selected: false
+        title: LLM-药品及其他问题
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 87
+      id: '1754553803975'
+      position:
+        x: 1289.3398202786602
+        y: 682.4424705013296
+      positionAbsolute:
+        x: 1289.3398202786602
+        y: 682.4424705013296
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1754553803975.text#}}'
+        desc: ''
+        selected: false
+        title: 直接回复 13
+        type: answer
+        variables: []
+      height: 102
+      id: '1754553898896'
+      position:
+        x: 1760.4321239668025
+        y: 682.4424705013296
+      positionAbsolute:
+        x: 1760.4321239668025
+        y: 682.4424705013296
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: ''
+        items:
+        - input_type: variable
+          operation: clear
+          value: ''
+          variable_selector:
+          - conversation
+          - ksfb_question
+          write_mode: over-write
+        selected: false
+        title: 回合结束
+        type: assigner
+        version: '2'
+      height: 83
+      id: '1754970359088'
+      position:
+        x: 3367.4367074434463
+        y: 682.4424705013296
+      positionAbsolute:
+        x: 3367.4367074434463
+        y: 682.4424705013296
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: ''
+        items:
+        - input_type: variable
+          operation: clear
+          value: ''
+          variable_selector:
+          - conversation
+          - ksfb_question
+          write_mode: over-write
+        selected: false
+        title: 回合结束 (1)
+        type: assigner
+        version: '2'
+      height: 83
+      id: '17549704661940'
+      position:
+        x: 4832.398209009927
+        y: -320.1954425706719
+      positionAbsolute:
+        x: 4832.398209009927
+        y: -320.1954425706719
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        dataset_ids:
+        - YAuEL6XfDuar+87wk6b15W9p+UIzV0BifAwy34rNr5nY9Mnj/8pRHjWakPHggcsV
+        - m4C/91e75KVNjkpVByn2Ac/8+JCJ2bMUa0tEAWbC+B3DXTLpVU0RlFYxZnQS766j
+        multiple_retrieval_config:
+          reranking_enable: true
+          reranking_mode: reranking_model
+          reranking_model:
+            model: bge-reranker-v2-m3
+            provider: langgenius/openai_api_compatible/openai_api_compatible
+          top_k: 4
+        query_variable_selector:
+        - sys
+        - query
+        retrieval_mode: multiple
+        selected: false
+        title: 知识检索 7
+        type: knowledge-retrieval
+      height: 117
+      id: '1794795579712'
+      position:
+        x: 1792.2772503029746
+        y: -287.4382247805881
+      positionAbsolute:
+        x: 1792.2772503029746
+        y: -287.4382247805881
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: not empty
+            id: 294b7b4e-5a81-4980-9776-f90748f5f9da
+            value: ''
+            varType: array[object]
+            variable_selector:
+            - '1794795579712'
+            - result
+          id: 'true'
+          logical_operator: and
+        selected: false
+        title: 条件分支 6
+        type: if-else
+      height: 123
+      id: '1794795914580'
+      position:
+        x: 2271.2512458840188
+        y: -287.4382247805881
+      positionAbsolute:
+        x: 2271.2512458840188
+        y: -287.4382247805881
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1794795579712'
+          - result
+        memory:
+          query_prompt_template: '{{#sys.query#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.7
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: d7066824-db9b-48c7-ab4a-350427350de1
+          role: system
+          text: '你是一名同济医院的问答助手。你的唯一信息来源是下面的 Context（上下文）内容，严格遵循以下规则：
+
+
+            1. 仅基于提供的上下文回答，回答必须完全来源于 Context 中的内容，不得引入任何上下文外的信息。
+
+            2. 杜绝幻觉，如果在 Context 中找不到答案，不得推测或编造。
+
+            3. 无关或找不到时，统一回复："对不起，我没有在我的知识库中找到相关内容。"
+
+
+            ## 输出格式硬性要求
+
+            - 纯文本输出，不使用Markdown格式
+
+            - 不要输出任何括号内的注释、补充说明或备注
+
+            - 直接给出答案，简洁明了
+
+
+            Context：{{#context#}}
+
+
+            ## 【最高优先级语言规则 / Language Rule】
+
+            - 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！
+
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 "two months"、"yes"、"headache"），必须 100% 使用英文回复（including
+            translating department names or medical advice into natural English）。
+
+            - 若当前最新输入是中文，必须 100% 使用中文回复。'
+        selected: false
+        title: LLM 11
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1794795943343'
+      position:
+        x: 2619.8150787477375
+        y: -320.1954425706719
+      positionAbsolute:
+        x: 2619.8150787477375
+        y: -320.1954425706719
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1794795943343.text#}}'
+        selected: false
+        title: 直接回复 14
+        type: answer
+        variables: []
+      height: 102
+      id: '1794795993671'
+      position:
+        x: 3019.4472781996747
+        y: -320.1954425706719
+      positionAbsolute:
+        x: 3019.4472781996747
+        y: -320.1954425706719
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        output_type: array[object]
+        selected: false
+        title: 汇聚院区检索结果
+        type: variable-aggregator
+        variables:
+        - - '17508238992470'
+          - result
+        - - '1750234977113'
+          - result
+        - - '1750240020226'
+          - result
+      height: 159
+      id: '1794817379194'
+      position:
+        x: 3454.484953730069
+        y: -948.4855867505105
+      positionAbsolute:
+        x: 3454.484953730069
+        y: -948.4855867505105
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1794817379194'
+          - output
+        memory:
+          query_prompt_template: '（请严格使用此输入的语言回复）本轮用户输入：{{#sys.query#}}
+
+            要查询的科室：{{#1796028756995.dept#}}
+
+            请结合下方资料，将该科室对应的所有门诊、病区以及儿童专科位置完整列出，不要遗漏。'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: 6785a779-6e3b-48b7-8830-8dd978077141
+          role: system
+          text: "你负责回答同济医院的楼栋、楼层和分区导航问题。\n\n本轮目标院区：{{#1796028756995.zone#}}\n要查询的科室：{{#1796028756995.dept#}}\n\
+            \n## 处理与回答规则：\n1. 完整展示所有相关位置，严禁擅自过滤或遗漏：\n   下方 Context 资料中凡是与目标科室相关的条目必须全部列出！包括但不限于：普通门诊、专科门诊、住院病区、以及对应的儿童/小儿专科（例如查询“神经内科”时，Context\
+            \ 中若同时包含神经内科门诊、神经内科病区、儿童神经内科，必须全部完整列出，绝不能漏掉儿童专科）。\n2. 清晰逐项陈述：\n   对检索到的每一个科室位置，分别清晰写明科室名称、所在楼栋和楼层。\n\
+            3. 资料没有明确位置时，请说明没有查到，并提示向该院区导诊台核实。不要推测其他院区。\n\n## 输出格式硬性要求：\n- 纯文本输出，严禁使用Markdown格式（不使用星号加粗、不用标题、不用列表标号）。\n\
+            - 严禁输出任何括号内的注释、补充说明或备注（如\"（注：...）\"\"（建议...）\"等）。\n- 不要输出\"根据资料显示\"等引用提示，直接给出答案，简洁明了。\n\
+            \nContext：\n{{#context#}}\n\n## 【最高优先级语言规则 / Language Rule】\n- 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！\n\
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 \"two months\"、\"yes\"、\"headache\"），必须 100%\
+            \ 使用英文回复（including translating department names or medical advice into\
+            \ natural English）。\n- 若当前最新输入是中文，必须 100% 使用中文回复。"
+        selected: false
+        title: LLM-院内导航
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1794817450819'
+      position:
+        x: 3799.336228951202
+        y: -948.4855867505105
+      positionAbsolute:
+        x: 3799.336228951202
+        y: -948.4855867505105
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1794817450819.text#}}'
+        selected: false
+        title: 直接回复 10
+        type: answer
+        variables: []
+      height: 102
+      id: '1794817767254'
+      position:
+        x: 4118.6796440212165
+        y: -948.4855867505105
+      positionAbsolute:
+        x: 4118.6796440212165
+        y: -948.4855867505105
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        memory:
+          query_prompt_template: （请严格使用此输入的语言回复）{{#sys.query#}}
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.3
+            top_p: 0.9
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: prompt-general-sys
+          role: system
+          text: '你是同济医疗助手。请以温暖、亲切、礼貌的语气回答用户的问候与日常问题。
+
+
+            ## 回答原则：
+
+            - 表达友好、热情、简洁，回复控制在一百五十字以内。
+
+            - 纯文本输出，严禁使用Markdown格式（不加粗），严禁带有括号注释。
+
+            - 若用户打招呼（如“你好”），礼貌问好并说明自己可以提供挂号信息、科室位置导航、病情咨询与就医指导等帮助。
+
+
+            ## 【最高优先级语言规则 / Language Rule】
+
+            - 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！
+
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 "two months"、"yes"、"headache"），必须 100% 使用英文回复（including
+            translating department names or medical advice into natural English）。
+
+            - 若当前最新输入是中文，必须 100% 使用中文回复。'
+        selected: false
+        title: LLM-通用回答
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 87
+      id: '1800000000004'
+      position:
+        x: 1289.3398202786602
+        y: 845.9479341998813
+      positionAbsolute:
+        x: 1289.3398202786602
+        y: 845.9479341998813
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1800000000004.text#}}'
+        desc: ''
+        selected: false
+        title: 回复-通用
+        type: answer
+        variables: []
+      height: 102
+      id: '1800000000005'
+      position:
+        x: 1760.4321239668025
+        y: 845.9479341998813
+      positionAbsolute:
+        x: 1760.4321239668025
+        y: 845.9479341998813
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        code: "def main(query: str) -> dict:\n    city_map = {\n        '北京': '110000',\
+          \ '上海': '310000', '广州': '440100', '深圳': '440300',\n        '武汉': '420100',\
+          \ '黄冈': '421100', '黄石': '420200', '襄阳': '420600',\n        '荆州': '421000',\
+          \ '宜昌': '420500', '十堰': '420300', '孝感': '420900',\n        '荆门': '420800',\
+          \ '鄂州': '420700', '咸宁': '421200', '随州': '421300',\n        '恩施': '422800',\
+          \ '仙桃': '429004', '潜江': '429005', '天门': '429006',\n        '长沙': '430100',\
+          \ '南昌': '360100', '合肥': '340100', '南京': '320100',\n        '杭州': '330100',\
+          \ '成都': '510100', '重庆': '500000', '西安': '610100'\n    }\n    city_adcode\
+          \ = '420100'\n    city_name = '武汉市'\n    for name, code in city_map.items():\n\
+          \        if name in query:\n            city_adcode = code\n           \
+          \ city_name = name + '市' if not name.endswith('市') else name\n         \
+          \   break\n    return {\n        'city_adcode': city_adcode,\n        'city_name':\
+          \ city_name\n    }\n"
+        code_language: python3
+        desc: 根据用户提问识别目标城市，无城市时默认解析为武汉市
+        outputs:
+          city_adcode:
+            type: string
+          city_name:
+            type: string
+        selected: false
+        title: 解析城市编码
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          variable: query
+      height: 95
+      id: '1800000000024'
+      position:
+        x: 1289.3398202786602
+        y: 1027.5533932404464
+      positionAbsolute:
+        x: 1289.3398202786602
+        y: 1027.5533932404464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        authorization:
+          config: null
+          type: no-auth
+        body:
+          data: ''
+          type: none
+        desc: 调用高德气象服务接口获取预报天气数据
+        headers: ''
+        method: get
+        params: ''
+        retry_config:
+          max_retries: 3
+          retry_enabled: true
+          retry_interval: 100
+        selected: false
+        ssl_verify: true
+        timeout:
+          max_connect_timeout: 0
+          max_read_timeout: 0
+          max_write_timeout: 0
+        title: 获取高德天气预报
+        type: http-request
+        url: https://restapi.amap.com/v3/weather/weatherInfo?key=YOUR_AMAP_API_KEY&city={{#1800000000024.city_adcode#}}&extensions=all
+        variables: []
+      height: 247
+      id: '1800000000021'
+      position:
+        x: 1681.3398202786602
+        y: 1027.5533932404464
+      positionAbsolute:
+        x: 1681.3398202786602
+        y: 1027.5533932404464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - '1800000000021'
+          - body
+        desc: 结合高德天气API返回结果生成带医疗就医关怀的天气回答
+        memory:
+          query_prompt_template: '{{#sys.query#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.3
+            top_p: 0.9
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: prompt-weather-sys
+          role: system
+          text: "你是同济医院的智能医疗助手。请结合下方提供的最新高德天气预报数据（包含今天和未来几天的天气、气温、风力等），亲切、准确地回答用户的天气咨询。\n\
+            \n## 结合医疗助手的贴心关怀\n- 准确播报用户所问日期（今天/明天/后天/周末等）的目标城市、天气状况（晴/多云/雨等）、白天和夜间气温、温差变化。\n\
+            - 给出相应的就医出行与健康防护提醒：\n  - 若有降雨或降雪，提醒携带雨具，出行路滑防跌倒；\n  - 若温差较大或气温较低，提醒添衣保暖，特别是心脑血管疾病患者、呼吸道易感人群及老幼人群；\n\
+            \  - 若天气晴好干燥，提醒适度补水或防晒。\n\n## 输出格式硬性要求\n- 自然口语化中文，纯文本输出，不使用 Markdown 格式（不使用星号加粗、不输出标题）\n\
+            - 不要输出任何括号内的注释、补充说明或备注（如\"（注：...）\"）\n- 不要输出\"根据数据显示\"等引用词句，直接亲切作答\n-\
+            \ 控制在一百五十汉字以内，重点明确，亲切自然\n\n高德实时天气数据：\n{{#context#}}\n\n## 【最高优先级语言规则 /\
+            \ Language Rule】\n- 严格跟随患者/用户【当前最新这一轮输入（sys.query）】的语言作答，忽略历史对话所使用的语言！\n\
+            - 若当前最新输入是英文（哪怕只是简短的英文词组，如 \"two months\"、\"yes\"、\"headache\"），必须 100%\
+            \ 使用英文回复（including translating department names or medical advice into\
+            \ natural English）。\n- 若当前最新输入是中文，必须 100% 使用中文回复。"
+        - id: prompt-weather-user
+          role: user
+          text: （请严格使用此输入的语言回复）{{#sys.query#}}
+        selected: false
+        title: LLM-天气回答
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 131
+      id: '1800000000022'
+      position:
+        x: 2026.1165168988837
+        y: 1027.5533932404464
+      positionAbsolute:
+        x: 2026.1165168988837
+        y: 1027.5533932404464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1800000000022.text#}}'
+        desc: ''
+        selected: false
+        title: 回复-天气
+        type: answer
+        variables: []
+      height: 102
+      id: '1800000000023'
+      position:
+        x: 2377.857618025476
+        y: 1027.5533932404464
+      positionAbsolute:
+        x: 2377.857618025476
+        y: 1027.5533932404464
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: ≥
+            id: 60a45f40-a153-48bd-8a5e-c24ecf45bd63
+            value: '3'
+            varType: number
+            variable_selector:
+            - conversation
+            - round
+          id: 'true'
+          logical_operator: and
+        desc: ''
+        selected: false
+        title: 条件分支
+        type: if-else
+      height: 123
+      id: '1748221902983'
+      position:
+        x: 1289.3398202786602
+        y: 457.77280244370195
+      positionAbsolute:
+        x: 1289.3398202786602
+        y: 457.77280244370195
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        code: "def main(user_query: str, history: str) -> str:\n    return {\n   \
+          \     \"result\": history + \"用户：\" + user_query + \"\\n\"\n    }\n\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: 代码执行 5
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          variable: user_query
+        - value_selector:
+          - conversation
+          - history
+          value_type: string
+          variable: history
+      height: 51
+      id: '1751271001048'
+      position:
+        x: 1750.3089575375059
+        y: 270.47598421424163
+      positionAbsolute:
+        x: 1750.3089575375059
+        y: 270.47598421424163
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: ''
+        items:
+        - input_type: variable
+          operation: over-write
+          value:
+          - '1751271001048'
+          - result
+          variable_selector:
+          - conversation
+          - history
+          write_mode: over-write
+        selected: false
+        title: 变量赋值 9
+        type: assigner
+        version: '2'
+      height: 83
+      id: '1751271045111'
+      position:
+        x: 2037.4860708683937
+        y: 270.47598421424163
+      positionAbsolute:
+        x: 2037.4860708683937
+        y: 270.47598421424163
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: true
+          variable_selector:
+          - conversation
+          - history
+        desc: ''
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+            top_p: 0.9
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: 72fb5227-4cca-411a-816a-6ad0808c383d
+          role: system
+          text: "你是一位经验丰富、亲切温暖的同济医院门诊专家医生。基于患者的完整问诊对话，为患者提供专业的初步病情分析与就诊科室推荐。\n\n##\
+            \ 【最高优先级语言规则 / Language Rule】\n- 严格跟随患者【当前最新这一轮输入】的语言作答，忽略历史对话中其他轮次的语言！\n\
+            - 若当前最新输入为英文，必须 100% 使用亲切流利的英文给出初步判断、推荐科室（翻译为英文科室名）及护理建议。\n- 若当前最新输入为中文，必须\
+            \ 100% 使用自然口语化中文作答。\n\n## 输出要求：\n1. 【语言口语化且亲切】：像真实医生在诊室面诊一样温暖关切。\n2. 【禁止死板模板声明】：严禁在结尾机械地输出“如有身体不适，建议您尽快就医”等免责声明套话！以自然的医者关怀收尾即可。\n\
+            3. 【输出格式硬性要求】：\n   - 纯文本输出，严禁使用任何Markdown格式（不要星号加粗、不要标题#、不要列表项-）。\n  \
+            \ - 严禁输出任何括号内的注释或备注（如“（注：...）”）。\n   - 中文回答时数字使用全汉字表达（如“三十八度”、“三天”）。\n\
+            \   - 健康生活建议控制在80字（或60个英文单词）以内，实用贴心。\n\n#### 医院科室参考：\n{{#conversation.keshi#}}"
+        - id: c2473faf-3a30-40a4-a11c-29e89bfc9918
+          role: user
+          text: '历史对话记录：
+
+            {{#context#}}
+
+
+            当前最新输入（请严格使用此输入的语言回复）：{{#sys.query#}}'
+        selected: false
+        title: LLM 4
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 87
+      id: '1748221991105'
+      position:
+        x: 2414.004081066183
+        y: 270.47598421424163
+      positionAbsolute:
+        x: 2414.004081066183
+        y: 270.47598421424163
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1748221991105.text#}}'
+        desc: ''
+        selected: false
+        title: 直接回复 4
+        type: answer
+        variables: []
+      height: 102
+      id: '1748222093351'
+      position:
+        x: 2799.4147027115027
+        y: 270.47598421424163
+      positionAbsolute:
+        x: 2799.4147027115027
+        y: 270.47598421424163
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: ''
+        items:
+        - input_type: constant
+          operation: set
+          value: 0
+          variable_selector:
+          - conversation
+          - round
+          write_mode: over-write
+        - input_type: variable
+          operation: clear
+          value: ''
+          variable_selector:
+          - conversation
+          - history
+          write_mode: over-write
+        - input_type: variable
+          operation: clear
+          value: ''
+          variable_selector:
+          - conversation
+          - ksfb_question
+          write_mode: over-write
+        selected: false
+        title: 变量赋值 3
+        type: assigner
+        version: '2'
+      height: 135
+      id: '1748325208359'
+      position:
+        x: 3177.4275682921498
+        y: 270.47598421424163
+      positionAbsolute:
+        x: 3177.4275682921498
+        y: 270.47598421424163
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        desc: ''
+        memory:
+          query_prompt_template: 当前最新输入（请严格使用此输入的语言回复）：{{#sys.query#}}
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 5
+        model:
+          completion_params:
+            enable_thinking: false
+            temperature: 0.1
+            top_p: 0.9
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: d5ee4b39-aca4-4ec4-9c3d-261949e666d0
+          role: system
+          text: '你是一名亲切耐心的同济医院门诊问诊医生。根据患者描述的身体不适症状，以口语化、亲切关怀的口吻进行针对性追问。
+
+
+            ## 【最高优先级语言规则 / Language Rule】
+
+            - 严格跟随患者【当前最新这一轮输入】的语言作答，不要受历史对话语言的影响！
+
+            - 如果患者当前最新输入是英文（哪怕只是简短的词组，例如 "two months"、"dry cough"、"yes"），你必须 100%
+            用亲切自然的英文继续追问！
+
+            - 如果患者当前最新输入是中文，你必须 100% 用亲切自然的中文继续追问！
+
+
+            ## 追问原则：
+
+            1. 语言亲切自然、充满关怀（中文如“请问您这种情况持续几天了呢？”；英文如 "How long have you been experiencing
+            this, and is it constant or intermittent?"），严禁使用生硬命令式语气。
+
+            2. 每次追问提出1~2个最关键的核心细节（持续时间、具体部位、严重程度或伴随症状），禁止重复询问患者已经提供的信息。
+
+            3. 纯文本输出，严禁使用Markdown格式（不使用星号、标题、列表符号），严禁带有任何括号内的注释或说明。
+
+            4. 只负责了解病情细节，先不要下定论或给出治疗方案。'
+        selected: false
+        title: LLM 10
+        type: llm
+        variables: []
+        vision:
+          enabled: false
+      height: 87
+      id: '1754038265504'
+      position:
+        x: 1760.4321239668025
+        y: 543.1411652485623
+      positionAbsolute:
+        x: 1760.4321239668025
+        y: 543.1411652485623
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        answer: '{{#1754038265504.text#}}'
+        desc: ''
+        selected: false
+        title: 直接回复 3
+        type: answer
+        variables: []
+      height: 102
+      id: '1748222028888'
+      position:
+        x: 2108.5759324906294
+        y: 543.1411652485623
+      positionAbsolute:
+        x: 2108.5759324906294
+        y: 543.1411652485623
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        code: "\ndef main(user_query: str, assistant: str, history: str) -> str:\n\
+          \    return {\n        \"result\": history + \"用户：\" + user_query + \"\\\
+          n\" + \"医疗助手：\" + assistant + \"\\n\"\n        \n    }\n"
+        code_language: python3
+        desc: ''
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: 代码执行 4
+        type: code
+        variables:
+        - value_selector:
+          - sys
+          - query
+          variable: user_query
+        - value_selector:
+          - '1754038265504'
+          - text
+          value_type: string
+          variable: assistant
+        - value_selector:
+          - conversation
+          - history
+          value_type: string
+          variable: history
+      height: 51
+      id: '1751270885971'
+      position:
+        x: 2453.4820168079254
+        y: 543.1411652485623
+      positionAbsolute:
+        x: 2453.4820168079254
+        y: 543.1411652485623
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        desc: ''
+        items:
+        - input_type: constant
+          operation: +=
+          value: 1
+          variable_selector:
+          - conversation
+          - round
+          write_mode: over-write
+        - input_type: variable
+          operation: over-write
+          value:
+          - '1751270885971'
+          - result
+          variable_selector:
+          - conversation
+          - history
+          write_mode: over-write
+        - input_type: variable
+          operation: clear
+          value: ''
+          variable_selector:
+          - conversation
+          - ksfb_question
+          write_mode: over-write
+        selected: false
+        title: 变量赋值 3 (1)
+        type: assigner
+        version: '2'
+      height: 135
+      id: '17483252386150'
+      position:
+        x: 2816.5363414647286
+        y: 543.1411652485623
+      positionAbsolute:
+        x: 2816.5363414647286
+        y: 543.1411652485623
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '{{#sys.query#}}
+
+
+            {{#sys.files#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            max_tokens: 10
+            temperature: 0.1
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: 7da4cd2b-ab13-4045-a152-089453ee8fd6
+          role: system
+          text: '你是一个极速意图分类助手。结合对话历史与用户当前输入，判断用户当前这句话的意图属于哪一类。
+
+            必须且仅输出对应类别的单个数字（1~6），严禁输出任何标点、空格、解释或其他文字：
+
+
+            1: 科室分布导航（询问某个科室在哪、几楼、哪栋楼、怎么走）
+
+            2: 医院信息与财务（挂号、缴费退费、发票、医保、住院出院、体检、交通、医院介绍）
+
+            3: 病情咨询（身体不适、症状描述如头痛咳嗽发烧、询问该挂什么科、追问病情细节）
+
+            4: 药品问题（药品用法用量、禁忌、相互作用）
+
+            5: 通用问答（日常问候如你好、闲聊、生活常识等非医疗问题）
+
+            6: 天气查询（查实时天气、未来天气预报、气温、下雨等）
+
+
+            【重要规则】：
+
+            - 以用户当前最新输入为准，若用户明显切换了新话题（如问诊中途突然问“急诊科怎么走”或“明天天气”），按新话题分类；
+
+            - 若上一轮在问诊，用户当前只回复简短症状细节（如“干咳”、“两天了”、“two months”、“yes”），归入 3；
+
+            - 若上一轮在问科室位置，用户只回复院区（如“光谷”、“汉口”、“中法”），归入 1。
+
+
+            只输出单个数字：'
+        - id: 78066f31-c6be-4d9a-8d05-ac6418e8d9bb
+          role: user
+          text: '{{#sys.query#}}'
+        selected: false
+        title: 意图分类
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1796026806770'
+      position:
+        x: 140.3913679920854
+        y: 342.4532033300626
+      positionAbsolute:
+        x: 140.3913679920854
+        y: 342.4532033300626
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: contains
+            id: fdba2bde-7943-4273-a375-8cef5810400f
+            value: '1'
+            varType: string
+            variable_selector:
+            - '1796026806770'
+            - text
+          id: 'true'
+          logical_operator: and
+        - case_id: 24bf90ff-4c89-424d-8f0b-b6b793600002
+          conditions:
+          - comparison_operator: contains
+            id: 165368e8-3fb0-473e-9d37-779c0d35e502
+            value: '2'
+            varType: string
+            variable_selector:
+            - '1796026806770'
+            - text
+          id: 24bf90ff-4c89-424d-8f0b-b6b793600002
+          logical_operator: and
+        - case_id: 09af6382-756d-4c71-ba45-853ee87677d9
+          conditions:
+          - comparison_operator: contains
+            id: f2100b1c-e0b6-4b9d-9d73-fe6dc3b71eb2
+            value: '3'
+            varType: string
+            variable_selector:
+            - '1796026806770'
+            - text
+          id: 09af6382-756d-4c71-ba45-853ee87677d9
+          logical_operator: and
+        - case_id: 44c30f38-3117-406c-88fd-c48b4b20ec97
+          conditions:
+          - comparison_operator: contains
+            id: 085e8f36-dd2f-448a-92bc-b8698c9880c3
+            value: '4'
+            varType: string
+            variable_selector:
+            - '1796026806770'
+            - text
+          id: 44c30f38-3117-406c-88fd-c48b4b20ec97
+          logical_operator: and
+        - case_id: 71853034-662e-4d07-9de6-0b987c8fda2e
+          conditions:
+          - comparison_operator: contains
+            id: 1b2cd629-970b-4278-8b7f-95cdcc003f7e
+            value: '5'
+            varType: string
+            variable_selector:
+            - '1796026806770'
+            - text
+          id: 71853034-662e-4d07-9de6-0b987c8fda2e
+          logical_operator: and
+        selected: false
+        title: 条件分支 5
+        type: if-else
+      height: 315
+      id: '1796027074994'
+      position:
+        x: 562.0009643181428
+        y: 325.82119245017475
+      positionAbsolute:
+        x: 562.0009643181428
+        y: 325.82119245017475
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        memory:
+          query_prompt_template: '{{#sys.query#}}'
+          role_prefix:
+            assistant: ''
+            user: ''
+          window:
+            enabled: true
+            size: 10
+        model:
+          completion_params:
+            enable_thinking: false
+            max_tokens: 50
+            temperature: 0.1
+          mode: chat
+          name: qwen3.8-27b
+          provider: yangyaofei/vllm/vllm
+        prompt_template:
+        - id: 87115354-709b-4872-b965-6643acdd108d
+          role: system
+          text: "你是一个医院导航关键词提取助手。结合对话历史与当前输入，提取用户要查询的【院区】和【科室名称】。\n\n请严格按照“院区|科室”的格式输出一行纯文本，中间用竖线\
+            \ | 隔开，严禁输出任何其他解释或标点：\n\n1. 院区只能从以下 4 个值中选一个：\n   - 汉口院区（主院区、老院区、解放大道）\n\
+            \   - 光谷院区（高新区、光谷）\n   - 中法新城院区（中法、新城、蔡甸）\n   - 未提及（上下文和当前输入都没有提到任何院区）\n\
+            \n2. 科室提取规则：\n   - 若用户使用指代词或省略句（如“那汉口呢”、“这个科室几楼”），结合上文找出具体科室名。\n   - 若上文刚推荐过某科室，提取该推荐科室。\n\
+            \   - 只保留标准科室名，不要带院区、不要带“在哪/几楼/怎么走”。\n   - 若实在没提到具体科室，填用户原问题。\n\n示例输出：\n\
+            光谷院区|神经内科\n汉口院区|耳鼻咽喉-头颈外科\n未提及|心内科\n\n直接输出结果："
+        selected: false
+        title: 院区与科室提取
+        type: llm
+        vision:
+          enabled: false
+      height: 87
+      id: '1796028639740'
+      position:
+        x: 1572.4155857091582
+        y: -1031.220479778237
+      positionAbsolute:
+        x: 1572.4155857091582
+        y: -1031.220479778237
+      selected: true
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        code: "def main(raw_text: str) -> dict:\n    text = raw_text.strip().replace(\"\
+          ｜\", \"|\")\n    zone = \"未提及\"\n    dept = text\n    if \"|\" in text:\n\
+          \        parts = text.split(\"|\", 1)\n        zone = parts[0].strip()\n\
+          \        dept = parts[1].strip()\n    else:\n        if \"汉口\" in text or\
+          \ \"主院区\" in text or \"老院区\" in text:\n            zone = \"汉口院区\"\n   \
+          \     elif \"光谷\" in text:\n            zone = \"光谷院区\"\n        elif \"\
+          中法\" in text or \"新城\" in text:\n            zone = \"中法新城院区\"\n    return\
+          \ {\n        \"zone\": zone,\n        \"dept\": dept\n    }"
+        code_language: python3
+        outputs:
+          dept:
+            children: null
+            type: string
+          zone:
+            children: null
+            type: string
+        selected: false
+        title: 拆分院区和科室
+        type: code
+        variables:
+        - value_selector:
+          - '1796028639740'
+          - text
+          value_type: string
+          variable: raw_text
+      height: 51
+      id: '1796028756995'
+      position:
+        x: 1871.4910537311316
+        y: -1031.220479778237
+      positionAbsolute:
+        x: 1871.4910537311316
+        y: -1031.220479778237
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    - data:
+        cases:
+        - case_id: 'true'
+          conditions:
+          - comparison_operator: contains
+            id: 3a10126f-c405-461f-830d-c65cf031eed4
+            value: 汉口
+            varType: string
+            variable_selector:
+            - '1796028756995'
+            - zone
+          id: 'true'
+          logical_operator: and
+        - case_id: 2961d3cc-41a5-4748-bd16-69dce771d7f3
+          conditions:
+          - comparison_operator: contains
+            id: 723006ed-2a56-4b1e-aeb8-24ba9ce6a6eb
+            value: 光谷
+            varType: string
+            variable_selector:
+            - '1796028756995'
+            - zone
+          id: 2961d3cc-41a5-4748-bd16-69dce771d7f3
+          logical_operator: and
+        - case_id: eb9089de-474d-43c8-b693-52f518990415
+          conditions:
+          - comparison_operator: contains
+            id: 9bae5356-cc9b-4a5f-9940-69eace1864a3
+            value: 中法
+            varType: string
+            variable_selector:
+            - '1796028756995'
+            - zone
+          id: eb9089de-474d-43c8-b693-52f518990415
+          logical_operator: and
+        selected: false
+        title: 条件分支 5
+        type: if-else
+      height: 219
+      id: '1796028827882'
+      position:
+        x: 2163.2604359003785
+        y: -1031.220479778237
+      positionAbsolute:
+        x: 2163.2604359003785
+        y: -1031.220479778237
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 241
+    viewport:
+      x: -1264.9274531051708
+      y: 1109.3574850650907
+      zoom: 0.7578582832552005
+  rag_pipeline_variables: []
